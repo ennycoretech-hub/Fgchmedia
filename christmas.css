@@ -1,0 +1,51 @@
+/* =====================================================================
+   FGCH Media — Christmas decorations (seasonal, removable)
+
+   Everything here is scoped to [data-season="christmas"], which is set by
+   christmas.js only while the season is active. To switch it off:
+     - set christmas.enabled to false in config.js, or
+     - delete the christmas.css <link> and christmas.js <script> from each page.
+   Nothing in site.css depends on this file.
+   ===================================================================== */
+
+/* Festive banner above the header (dismissible) */
+[data-season="christmas"] .xmas-banner {
+  position: relative; z-index: 6;
+  padding: 9px 48px 9px 16px;
+  background: #7d1b25; color: #fff;
+  font-size: .92rem; line-height: 1.4; text-align: center;
+}
+[data-season="christmas"] .xmas-banner strong { font-family: var(--serif); font-weight: 700; }
+[data-season="christmas"] .xmas-banner button {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border: 0; border-radius: 8px;
+  background: transparent; color: #fff; font-size: 1.1rem; cursor: pointer;
+}
+[data-season="christmas"] .xmas-banner button:hover { background: rgba(255,255,255,.14); }
+
+/* Small holly sprig beside the site name */
+[data-season="christmas"] .xmas-holly { width: 26px; height: 26px; flex: none; }
+
+/* String of lights along the bottom edge of the header.
+   Decorative only: it never receives clicks and sits behind interactive content. */
+[data-season="christmas"] .site-header { overflow: visible; }
+[data-season="christmas"] .xmas-lights {
+  position: absolute; left: 0; right: 0; bottom: -11px; height: 24px;
+  pointer-events: none; z-index: 1;
+  background-repeat: repeat-x;
+  background-image:
+    radial-gradient(circle at 14px 16px, #e5565f 0 4px, transparent 5px),
+    radial-gradient(circle at 42px 16px, #e3b64f 0 4px, transparent 5px),
+    radial-gradient(circle at 70px 16px, #4fae7b 0 4px, transparent 5px),
+    linear-gradient(90deg, transparent 13px, #3a4466 13px 15px, transparent 15px 41px, #3a4466 41px 43px, transparent 43px 69px, #3a4466 69px 71px, transparent 71px),
+    linear-gradient(#3a4466, #3a4466);
+  background-size: 84px 24px, 84px 24px, 84px 24px, 84px 8px, 84px 2px;
+  background-position: 0 0, 0 0, 0 0, 0 3px, 0 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-season="christmas"] .xmas-lights { animation: xmas-twinkle 4s ease-in-out infinite; }
+  @keyframes xmas-twinkle { 50% { opacity: .72; } }
+}
+
+/* Keep the lights from crowding the hero text on small screens */
+[data-season="christmas"] .hero { padding-top: 28px; }

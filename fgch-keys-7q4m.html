@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" class="locked">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
+<title>Access settings</title>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <span class="brand"><span class="brand-text"><span class="brand-name">Access settings</span></span></span>
+    <div class="header-tools">
+      <button type="button" class="btn btn-small" id="lockBtn" hidden>Lock</button>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to dark mode"><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 13.2A8.5 8.5 0 0 1 10.8 3 8.5 8.5 0 1 0 21 13.2z" fill="currentColor"/></svg><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg><span class="t-label"><span class="t-dark">Dark</span><span class="t-light">Light</span></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap admin-main">
+  <div class="page-head">
+    <h1>Change the password</h1>
+    <p>Pick a new password, download the settings file, then replace the old one on your site and publish again.</p>
+  </div>
+  <div class="banner-host" id="bannerHost" aria-live="polite"></div>
+
+  <form class="panel" id="keyForm" novalidate autocomplete="off">
+    <div class="form-grid">
+      <div class="field">
+        <label for="np1">New password</label>
+        <input class="input" type="password" id="np1" autocomplete="new-password" aria-describedby="np1Hint np1Error">
+        <p class="hint" id="np1Hint">At least 8 characters.</p>
+        <p class="error-text" id="np1Error" hidden></p>
+      </div>
+      <div class="field">
+        <label for="np2">Type it again</label>
+        <input class="input" type="password" id="np2" autocomplete="new-password" aria-describedby="np2Error">
+        <p class="error-text" id="np2Error" hidden></p>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" id="makeBtn"><span class="btn-label">Create settings file</span></button>
+    </div>
+  </form>
+
+  <section class="panel" id="doneBox" hidden>
+    <h2>Your new settings file is ready</h2>
+    <p>The download starts on its own. If it did not, use the button.</p>
+    <ol style="margin:12px 0 0 20px;font-weight:600;display:grid;gap:6px">
+      <li>Replace <strong>auth.config.js</strong> in your site files with the downloaded one.</li>
+      <li>Publish the site again on Netlify.</li>
+      <li>The old password stops working once the new files are live.</li>
+    </ol>
+    <div class="form-actions"><a class="btn btn-primary" id="dlLink" download="auth.config.js">Download again</a></div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="auth.config.js"></script>
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var F = window.FGCH, $ = function (id) { return document.getElementById(id); };
+  var banners = F.createBanners($('bannerHost'));
+  var busy = false;
+
+  function err(id, msg) { var o = $(id + 'Error'); $(id).setAttribute('aria-invalid', 'true'); o.textContent = msg; o.hidden = false; }
+  function clear() { ['np1', 'np2'].forEach(function (id) { $(id).removeAttribute('aria-invalid'); $(id + 'Error').hidden = true; }); }
+
+  $('keyForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    clear(); banners.clear();
+    var a = $('np1').value, b = $('np2').value;
+    if (a.length < 8) { err('np1', 'Use at least 8 characters.'); $('np1').focus(); return; }
+    if (a !== b) { err('np2', 'The two passwords do not match.'); $('np2').focus(); return; }
+    busy = true; $('makeBtn').disabled = true;
+    var salt = F.auth.randomSalt(), it = 150000;
+    F.auth.derive(a, salt, it).then(function (hash) {
+      var text = '/* FGCH Media: admin gate settings. Holds a salted hash only, never the password itself. */\n' +
+        "window.FGCH_AUTH_CONFIG = { v: 1, iterations: " + it + ", salt: '" + salt + "', hash: '" + hash + "' };\n";
+      var url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+      var link = $('dlLink'); link.href = url;
+      $('doneBox').hidden = false; $('np1').value = ''; $('np2').value = '';
+      link.click();
+    }).catch(function () {
+      banners.show('error', 'Could not create the file', 'Open this page over https and try again.');
+    }).then(function () { busy = false; $('makeBtn').disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
